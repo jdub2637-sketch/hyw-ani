@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>한자 획순 애니메이션 서비스</title>
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@2.1.2/dist/hanzi-writer.min.js"></script>
+  <style>
+    body {font-family: 'Noto Sans KR', sans-serif; background:#fff; color:#111; padding:24px;}
+    h1 {font-size:24px; margin-bottom:12px;}
+    #writer {width:360px; height:360px; border:1px solid #ccc; margin-top:20px;}
+    button {margin:4px; padding:6px 10px; border:none; border-radius:8px; cursor:pointer;}
+    .primary {background:#2563eb; color:white;}
+    .secondary {background:#e5e7eb;}
+    .btn-pop{animation:btn-pop-key 220ms ease-out;}
+    @keyframes btn-pop-key{0%{transform:scale(1)}45%{transform:scale(0.96)}100%{transform:scale(1)}}
+  </style>
+</head>
+<body>
+  <h1>한자 획순 애니메이션 서비스</h1>
+  <p>한자를 입력하고 획순 애니메이션을 감상하세요.</p>
+  <input id="charInput" value="學" maxlength="1" />
+  <button id="applyBtn" class="primary">적용</button>
+  <div id="writer"></div>
+  <div>
+    <button id="fromStartBtn" class="primary">처음부터</button>
+    <button id="pauseBtn" class="secondary">일시정지</button>
+    <button id="resumeBtn" class="primary">재개(이어쓰기)</button>
+  </div>
+  <script>
+    let writer = null;
+    const el = document.getElementById('writer');
+    const input = document.getElementById('charInput');
+    const apply = document.getElementById('applyBtn');
+    const fromStart = document.getElementById('fromStartBtn');
+    const pause = document.getElementById('pauseBtn');
+    const resume = document.getElementById('resumeBtn');
+
+    function pop(btn){btn.classList.add('btn-pop');setTimeout(()=>btn.classList.remove('btn-pop'),220);}
+
+    async function draw(ch){
+      if(writer) writer.pauseAnimation();
+      el.innerHTML='';
+      writer = HanziWriter.create(el,ch,{width:360,height:360,padding:10,showOutline:true,strokeColor:'#111'});
+      writer.animateCharacter({strokeAnimationSpeed:1,delayBetweenStrokes:300,loop:false});
+    }
+    apply.onclick=()=>{const ch=input.value.trim(); if(ch){draw(ch);pop(apply);}};
+    fromStart.onclick=()=>{if(writer){writer.animateCharacter({strokeAnimationSpeed:1,delayBetweenStrokes:300,loop:false});pop(fromStart);}};
+    pause.onclick=()=>{if(writer){writer.pauseAnimation();pop(pause);}};
+    resume.onclick=()=>{if(writer){writer.resumeAnimation();pop(resume);}};
+
+    draw('學');
+  </script>
+</body>
+</html>
